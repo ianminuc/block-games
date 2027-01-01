@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Five Block Games</title>
+<meta name="claude:search" content="Five small one-finger block games for a phone: break floors with full lines, burst growing jelly lumps, close rings on a round board, bend tubes into loops round gems, and drop bead pairs for chains. Colourful poster-like start screen; puzzle, match and arcade games.">
+<meta name="description" content="Five quick one-finger block games. Pick one and play.">
+<meta property="og:title" content="Five Block Games"><meta property="og:description" content="Five quick one-finger block games. Pick one and play.">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<style>
+:root{--big:"Black Han Sans",system-ui,sans-serif;--txt:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:#1d0f33;color:#fff;font:600 16px/1.4 var(--txt);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+[hidden]{display:none!important}
+#hub{position:fixed;inset:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr))}
+#hub button{position:relative;overflow:hidden;text-align:left;padding:0 18px;display:grid;align-content:center;gap:4px}
+#hub canvas{position:absolute;right:0;top:0;width:58%;height:100%}
+#hub b{position:relative;font:400 clamp(27px,8vw,40px)/1 var(--big);white-space:nowrap}
+#hub span{position:relative;width:39%;font-size:14px;line-height:1.28}
+#hub i{position:relative;font-style:normal;font-size:13px;font-weight:700}
+#g5 b{white-space:normal;width:39%}#g1{background:#2c1450}#g2{background:#ffe9b8;color:#3b1a10}#g3{background:#06494f}#g4{background:#d9402c}#g5{background:#1f48d8}
+@media(min-width:760px) and (min-aspect-ratio:1/1){#hub{grid-template:1fr/repeat(5,minmax(0,1fr))}#hub button{align-content:end;padding:0 20px 36px}#hub canvas{width:100%;height:64%}#hub span,#g5 b{width:100%}#hub b{font-size:clamp(24px,2.9vw,46px)}}
+@media(max-height:700px) and (max-width:759px){#hub b,#g5 b{font-size:min(23px,6.2vw);white-space:nowrap;width:auto}#hub span{font-size:13px}#hub i{font-size:12px}}
+#play{position:fixed;inset:0}#play canvas{width:100%;height:100%;display:block;touch-action:none}
+.bar{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none}
+.bar button{pointer-events:auto;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.bar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#result{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:24px;animation:in .3s}
+#result p{font-size:18px}#result strong{font:400 clamp(64px,21vw,104px)/1 var(--big)}
+#result button{margin-top:14px;min-height:60px;padding:0 44px;border-radius:30px;font:400 26px/1 var(--big)}
+#result button+button{margin-top:0;font:700 17px/1 var(--txt);min-height:52px}
+#play.p1 #again{background:#ffb52e;color:#2c1450}#play.p2{color:#3b1a10}#play.p2 #again{background:#ff5a5f;color:#fff}#play.p3 #again{background:#ffd24a;color:#06343a}#play.p4 #again{background:#ffd23f;color:#4a0d22}#play.p5 #again{background:#ffd03d;color:#10226e}
+@keyframes in{from{opacity:0;transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){#result{animation:none}}
+</style></head><body>
+<main id="hub">
+<button id="g1"><canvas></canvas><b>FLOORS</b><span>Fill a line to crash to the next floor</span><i></i></button>
+<button id="g2"><canvas></canvas><b>BIG POP</b><span>Let it grow, then tap to burst it</span><i></i></button>
+<button id="g3"><canvas></canvas><b>RINGS</b><span>Close a circle and pull the rest in</span><i></i></button>
+<button id="g4"><canvas></canvas><b>LOOP</b><span>Join the tubes and trap the gems</span><i></i></button>
+<button id="g5"><canvas></canvas><b>DROP CHAIN</b><span>Match three and let it chain</span><i></i></button>
+</main>
+<section id="play" hidden><canvas id="cv" aria-label="Game board"></canvas>
+<div class="bar"><button id="back" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button id="mute" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+<div id="result" hidden><p id="rl"></p><strong id="rs"></strong><p id="rb"></p><button id="again">Play again</button><button id="other">Other games</button></div>
+</section>
+<script src="rules.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body></html>

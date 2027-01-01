@@ -1,0 +1,24 @@
+/* run from trio/: jsc rules.js tests/play.test.js -- floors|burst|rings|loop|chain
+   Lets careless, ordinary and careful players play many games, and checks that the rules never break. */
+((...A)=>{const{Floors,Burst,Rings,Loop,Chain,N,RR,RS,BH,CH}=Rules,which=A[0],G=+A[1]||60,q=(a,f)=>a[Math.floor(f*(a.length-1))],ok=(c,m)=>{if(!c)throw new Error(m)};
+const show=(name,r,f)=>{r.sort((a,b)=>a.len-b.len);print(which,name.padEnd(9),f(r))};
+if(which==='loop'||which==='chain')for(const[name,k]of[['careless',0],['ordinary',1],['careful',2]].filter((_,i)=>A[2]===undefined||i===+A[2])){const r=[];
+  for(let s=1;s<=G;s++){const g=which==='loop'?new Loop(s*7):new Chain(s*7);let hits=0,score=0,dry=0,maxDry=0,first=0,d={},big=0,top=0;
+    while(!g.over&&g.moves<400){const m=g.bot(k);ok(m,'no move but not over');const ev=g.put(...m);ok(ev,'refused');let hit=0;for(const e of ev){if(e.e==='put')score+=which==='loop'?e.put.length:2;if(e.gain){score+=e.gain;top=Math.max(top,e.gain)}if(e.e==='loop'){hit=1;big=Math.max(big,e.n);d[e.gems]=(d[e.gems]||0)+1}if(e.e==='wave')hit=e.chain}
+      ok(score===g.score,'score '+score+' '+g.score);if(which==='chain'){ok(!g.groups().length,'group left');for(const c of g.col)ok(c.length<=CH,'too high');if(hit){const c=Math.min(6,hit);d[c]=(d[c]||0)+1;big=Math.max(big,hit)}}else for(let q=0;q<49;q++)ok(!g.g[q]||!g.ring(g.g,q)||g.g[q]===99,'loop left');
+      if(hit){hits++;if(!first)first=g.moves;dry=0}else maxDry=Math.max(maxDry,++dry)}
+    r.push({len:g.moves,score:g.score,hits,maxDry,first,d,big,top})}
+  show(name,r,r=>{const T=r.reduce((a,e)=>a+e.len,0),C=r.reduce((a,e)=>a+e.hits,0),sc=r.map(e=>e.score).sort((a,b)=>a-b),mid=f=>q(r.map(f).sort((a,b)=>a-b),.5),D={};for(const e of r)for(const k in e.d)D[k]=(D[k]||0)+e.d[k];
+    return`moves 10% ${q(r,.1).len} mid ${q(r,.5).len} 90% ${q(r,.9).len} | score mid ${q(sc,.5)} best ${q(sc,1)} | a hit every ${(T/C).toFixed(1)} moves, first ${mid(e=>e.first)}, longest wait ${mid(e=>e.maxDry)} | ${which==='loop'?'gems inside':'chain length'} ${Object.entries(D).map(([k,v])=>k+': '+(v/C*100).toFixed(1)+'%').join(', ')} | biggest ${mid(e=>e.big)}, top gain ${mid(e=>e.top)}`})}
+else if(which!=='burst')for(const[name,k]of[['careless',0],['ordinary',1],['careful',2]].filter((_,i)=>A[2]===undefined||i===+A[2])){const r=[];
+  for(let s=1;s<=G;s++){const g=which==='floors'?new Floors(s*7):new Rings(s*7);let clears=0,chain={},first=0,score=0,dry=0,maxDry=0,perfect=0;
+    while(!g.over&&g.moves<600){const m=g.bot(k);ok(m,'no move but not over');const ev=g.put(...m);ok(ev,'refused');let c=0,add=0;for(const e of ev){if(e.e==='put')add+=e.put.length;if(e.e==='clear'){c=e.chain;add+=e.gain}if(e.e==='perfect'){perfect++;add+=e.gain}if(e.e==='fall')add+=e.crush.length}
+      score+=add;ok(score===g.score,'score');const b=which==='floors'?g.cur:g.g;ok(!g.full(b).length,'full line left');if(c){clears++;if(!first)first=g.moves;chain[Math.min(5,c)]=(chain[Math.min(5,c)]||0)+1;dry=0}else maxDry=Math.max(maxDry,++dry)}
+    r.push({len:g.moves,score:g.score,clears,chain,first,maxDry,perfect})}
+  show(name,r,r=>{const T=r.reduce((a,e)=>a+e.len,0),C=r.reduce((a,e)=>a+e.clears,0),ch=[2,3,4,5].map(k=>r.reduce((a,e)=>a+(e.chain[k]||0),0));r.sort((a,b)=>a.len-b.len);const sc=r.map(e=>e.score).sort((a,b)=>a-b);
+    return`moves 10% ${q(r,.1).len} mid ${q(r,.5).len} 90% ${q(r,.9).len} | score mid ${q(sc,.5)} best ${q(sc,1)} | a clear every ${(T/C).toFixed(1)} moves, first after ${(r.reduce((a,e)=>a+e.first,0)/r.length).toFixed(1)}, longest wait ${q(r.map(e=>e.maxDry).sort((a,b)=>a-b),.5)} | chains x2 ${(ch[0]/C*100).toFixed(0)}% x3 ${(ch[1]/C*100).toFixed(0)}% x4 ${(ch[2]/C*100).toFixed(1)}% x5+ ${(ch[3]/C*100).toFixed(1)}% | perfect per game ${(r.reduce((a,e)=>a+e.perfect,0)/r.length).toFixed(1)}`})}
+else for(const[name,every,pat]of[['careless',1.3,3],['ordinary',.9,7],['greedy',.8,13],['careful',.6,9]]){const r=[];
+  for(let s=1;s<=G;s++){const g=new Burst(s*7);let w=0,tiers=[0,0,0,0],score=0;while(!g.over&&g.t<900){g.tick(1/20);w-=1/20;if(w<=0){w=every;const m=g.bot(pat);if(m&&!g.over){const ev=g.pop(m[0],m[1]);ok(ev,'refused');tiers[ev[0].tier]++;score+=ev[0].gain;ok(score===g.score,'score')}}for(const c of g.col)ok(c.length<=BH,'too high')}
+    r.push({len:g.t,score:g.score,pops:g.pops,tiers,big:g.biggest})}
+  show(name,r,r=>{const sc=r.map(e=>e.score).sort((a,b)=>a-b),T=r.reduce((a,e)=>a+e.len,0),t=k=>(r.reduce((a,e)=>a+e.tiers[k],0)/T*60).toFixed(2);return`seconds 10% ${q(r,.1).len.toFixed(0)} mid ${q(r,.5).len.toFixed(0)} 90% ${q(r,.9).len.toFixed(0)} | score mid ${q(sc,.5)} best ${q(sc,1)} | per minute: pops ${(r.reduce((a,e)=>a+e.pops,0)/T*60).toFixed(0)}, blast ${t(1)}, colour ${t(2)}, all ${t(3)} | biggest mid ${q(r.map(e=>e.big).sort((a,b)=>a-b),.5)}`})}
+})(...globalThis.arguments);
